@@ -1,0 +1,9 @@
+# HTTP requests to the aircraft tracking API
+requests
+
+# Load private configuration from .env
+python-dotenv
+
+# Raspberry Pi LED matrix display (used in later development)
+luma.led_matrix
+luma.core
