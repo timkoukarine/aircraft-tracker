@@ -43,16 +43,56 @@ DEPENDENCIES:
     config
 """
 
-import os
-from dotenv import load_dotenv
+import requests
 
-load_dotenv()
+from config import (
+    LATITUDE,
+    LONGITUDE,
+    SEARCH_RADIUS,
+    API_URL
+)
 
-api_key = os.environ.get("AIRLABS_API")
-LATITUDE = float(os.getenv("AIRCRAFT_LATITUDE"))
-LONGITUDE = float(os.getenv("AIRCRAFT_LONGITUDE"))
 
-SEARCH_RADIUS = int(os.getenv("AIRCRAFT_SEARCH_RADIUS", 50))
+def get_aircraft_data():
+    """
+    Retrieve aircraft within the configured search radius.
 
-API_URL = "https://opendata.adsb.fi/api/v3"
-REFRESH_INTERVAL = 10
+    Returns:
+        dict: Parsed JSON response containing aircraft data.
+
+    Raises:
+        requests.exceptions.RequestException: If the API request fails.
+        ValueError: If the response cannot be parsed as JSON.
+    """
+
+    # Construct API endpoint
+    url = f"{API_URL}/lat/{LATITUDE}/lon/{LONGITUDE}/dist/{SEARCH_RADIUS}"
+
+    # Send GET request
+    response = requests.get(url, timeout=15)
+
+    # Raise an exception for HTTP errors (e.g. 404, 500)
+    response.raise_for_status()
+
+    # Convert JSON response into a Python dictionary
+    aircraft_data = response.json()
+
+    return aircraft_data
+
+
+if __name__ == "__main__":
+    data = get_aircraft_data()
+
+    print(f"Total aircraft detected: {len(data.get('aircraft', []))}")
+
+    # Print the first aircraft as a test
+    aircraft = data.get("aircraft", [])
+
+    if aircraft:
+        print("\nFirst aircraft:")
+        print(aircraft[0])
+    else:
+        print("No aircraft detected.")
+
+
+

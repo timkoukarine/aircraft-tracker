@@ -29,3 +29,20 @@ IMPORTANT:
 DEPENDENCIES:
     None
 """
+
+import os
+from dotenv import load_dotenv
+import requests
+import json
+
+load_dotenv()
+
+api_key = os.environ.get("AIRLABS_API")
+
+LATITUDE = float(os.getenv("AIRCRAFT_LATITUDE"))
+LONGITUDE = float(os.getenv("AIRCRAFT_LONGITUDE"))
+
+SEARCH_RADIUS = int(os.getenv("AIRCRAFT_SEARCH_RADIUS", 50))
+
+API_URL = "https://opendata.adsb.fi/api/v3"
+REFRESH_INTERVAL = 10
